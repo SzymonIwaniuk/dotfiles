@@ -13,13 +13,13 @@ KUBE_PS1_SYMBOL_ENABLE=false
 alias sredev='forge auth aws --role DeveloperAccess --role sre-dev-role --account "Remitly Product"'
 alias mainremitly='aws sso login --sso-session mainremitly'
 
+# age-encrypted secrets (PD_TOKEN, GITHUB_USERNAME etc.), decrypted by chezmoi to ~/.zsh_secrets_work
+[ -f "$HOME/.zsh_secrets_work" ] && source "$HOME/.zsh_secrets_work"
+
 # tokens from forge
-export github='{"username": "szymoniwaniuk0", "accessToken": "'$(forge auth github)'"}'
+export github='{"username": "'"$GITHUB_USERNAME"'", "accessToken": "'$(forge auth github)'"}'
 export GITHUB_PERSONAL_ACCESS_TOKEN="$(echo "$github" | jq -r '.accessToken')"
 export okta_oidc="$(forge auth okta --domain prod)"
-
-# age-encrypted secrets (PD_TOKEN etc.), decrypted by chezmoi to ~/.zsh_secrets_work
-[ -f "$HOME/.zsh_secrets_work" ] && source "$HOME/.zsh_secrets_work"
 
 command -v direnv >/dev/null 2>&1 && eval "$(direnv hook zsh)"
 

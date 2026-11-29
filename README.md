@@ -9,11 +9,11 @@ Managed with [chezmoi](https://www.chezmoi.io/).
 | age | [FiloSottile/age](https://github.com/FiloSottile/age) | A simple, modern and secure encryption tool (and Go library) with small explicit keys, no config options, and UNIX-style composability. |
 | ghostty | [ghostty-org/ghostty](https://github.com/ghostty-org/ghostty) | Ghostty is a fast, feature-rich, and cross-platform terminal emulator that uses platform-native UI and GPU acceleration. |
 | oh-my-zsh | [ohmyzsh/ohmyzsh](https://github.com/ohmyzsh/ohmyzsh) | A delightful, community-driven framework for managing your zsh configuration. |
-| git (omz plugin) | [ohmyzsh/ohmyzsh](https://github.com/ohmyzsh/ohmyzsh/tree/master/plugins/git) | Provides many aliases and a few useful functions. |
-| kubectl (omz plugin, work) | [ohmyzsh/ohmyzsh](https://github.com/ohmyzsh/ohmyzsh/tree/master/plugins/kubectl) | Adds completion for the Kubernetes cluster manager, as well as some aliases for common kubectl commands. |
-| kube-ps1 (omz plugin, work) | [jonmosco/kube-ps1](https://github.com/jonmosco/kube-ps1) | Kubernetes prompt info for bash, fish, and zsh |
-| k9s (work) | [derailed/k9s](https://github.com/derailed/k9s) | Kubernetes CLI To Manage Your Clusters In Style! |
-| direnv (work) | [direnv/direnv](https://github.com/direnv/direnv) | Loads and unloads environment variables depending on the current directory. |
+| git | [ohmyzsh/ohmyzsh](https://github.com/ohmyzsh/ohmyzsh/tree/master/plugins/git) | Provides many aliases and a few useful functions. |
+| kubectl | [ohmyzsh/ohmyzsh](https://github.com/ohmyzsh/ohmyzsh/tree/master/plugins/kubectl) | Adds completion for the Kubernetes cluster manager, as well as some aliases for common kubectl commands. |
+| kube-ps1 | [jonmosco/kube-ps1](https://github.com/jonmosco/kube-ps1) | Kubernetes prompt info for bash, fish, and zsh |
+| k9s | [derailed/k9s](https://github.com/derailed/k9s) | Kubernetes CLI To Manage Your Clusters In Style! |
+| direnv | [direnv/direnv](https://github.com/direnv/direnv) | Loads and unloads environment variables depending on the current directory. |
 | yazi | [sxyazi/yazi](https://github.com/sxyazi/yazi) | Blazing fast terminal file manager written in Rust, based on async I/O. |
 | glow | [charmbracelet/glow](https://github.com/charmbracelet/glow) | Render markdown on the CLI, with pizzazz! |
 | glow.nvim | [ellisonleao/glow.nvim](https://github.com/ellisonleao/glow.nvim) | A markdown preview directly in your neovim. |
