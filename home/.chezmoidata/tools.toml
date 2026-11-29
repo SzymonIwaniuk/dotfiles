@@ -24,27 +24,27 @@ repo = "ohmyzsh/ohmyzsh"
 description = "A delightful, community-driven framework for managing your zsh configuration."
 
 [[tools]]
-name = "git (omz plugin)"
+name = "git"
 repo = "ohmyzsh/ohmyzsh"
 path = "tree/master/plugins/git"
 description = "Provides many aliases and a few useful functions."
 
 [[tools]]
-name = "kubectl (omz plugin, work)"
+name = "kubectl"
 repo = "ohmyzsh/ohmyzsh"
 path = "tree/master/plugins/kubectl"
 description = "Adds completion for the Kubernetes cluster manager, as well as some aliases for common kubectl commands."
 
 [[tools]]
-name = "kube-ps1 (omz plugin, work)"
+name = "kube-ps1"
 repo = "jonmosco/kube-ps1"
 
 [[tools]]
-name = "k9s (work)"
+name = "k9s"
 repo = "derailed/k9s"
 
 [[tools]]
-name = "direnv (work)"
+name = "direnv"
 repo = "direnv/direnv"
 description = "Loads and unloads environment variables depending on the current directory."
 
