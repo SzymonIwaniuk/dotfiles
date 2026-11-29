@@ -54,3 +54,8 @@ repo = "ellisonleao/glow.nvim"
 [[tools]]
 name = "tealdeer"
 repo = "tealdeer-rs/tealdeer"
+
+[[tools]]
+name = "tmux"
+repo = "tmux/tmux"
+description = "A terminal multiplexer: it enables a number of terminals to be created, accessed, and controlled from a single screen."
