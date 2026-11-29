@@ -1,15 +1,15 @@
 # Packages installed by .chezmoiscripts/run_onchange_before_20-install-packages.sh.tmpl.
-# Editing a list re-runs the script on the next `chezmoi apply`.
+# This file is the source of truth for what gets installed. Editing a list re-runs the script on the next `chezmoi apply`.
 
 [packages.darwin]
-brews = ["yazi", "glow", "tealdeer", "tmux"]
+brews = ["yazi", "glow", "tealdeer", "tmux", "neovim", "gh", "jq", "ripgrep", "tree", "watch", "uv", "mise"]
 
 [packages.linux]
 # Used with Homebrew (Linuxbrew) when present, otherwise pacman.
-brews = ["yazi", "glow", "tealdeer", "tmux"]
-pacman = ["yazi", "glow", "tealdeer", "tmux"]
+brews = ["yazi", "glow", "tealdeer", "tmux", "neovim", "gh", "jq", "ripgrep", "tree", "watch", "uv", "mise"]
+pacman = ["yazi", "glow", "tealdeer", "tmux", "neovim", "github-cli", "jq", "ripgrep", "tree", "procps-ng", "uv", "mise"]
 
 # Extra packages only on machines flagged work=true.
 [packages.work]
-brews = ["direnv", "kubectl"]
-pacman = ["direnv", "kubectl"]
+brews = ["direnv", "kubectl", "k9s", "helm", "hashicorp/tap/terraform", "terraform-docs"]
+pacman = ["direnv", "kubectl", "k9s", "helm"]

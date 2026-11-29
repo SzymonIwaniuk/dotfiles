@@ -9,4 +9,5 @@ Library
 .zshrc.work
 .gitconfig.work
 .zsh_secrets_work
+Library/Application Support/k9s
 {{ end -}}

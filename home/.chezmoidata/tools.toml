@@ -40,6 +40,10 @@ name = "kube-ps1 (omz plugin, work)"
 repo = "jonmosco/kube-ps1"
 
 [[tools]]
+name = "k9s (work)"
+repo = "derailed/k9s"
+
+[[tools]]
 name = "direnv (work)"
 repo = "direnv/direnv"
 description = "Loads and unloads environment variables depending on the current directory."
