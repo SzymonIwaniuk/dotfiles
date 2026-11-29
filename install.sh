@@ -1,35 +1,27 @@
 #!/usr/bin/env bash
-set -e
+# Bootstrap: install chezmoi if missing, then init + apply this repo.
+# New machine: copy ~/.config/chezmoi/key.txt (age key) there first, or secrets are skipped.
+set -euo pipefail
 
-DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+KEY="$HOME/.config/chezmoi/key.txt"
 
-SYMLINKS=(
-  "config/ghostty/config:.config/ghostty/config"
-  "oh-my-zsh/themes/example.zsh-theme:.oh-my-zsh/custom/themes/example.zsh-theme"
-  "oh-my-zsh/plugins/example/example.plugin.zsh:.oh-my-zsh/custom/plugins/example/example.plugin.zsh"
-)
-
-link_file() {
-  local source="$1"
-  local target="$2"
-
-  if [ -e "$target" ] && [ ! -L "$target" ]; then
-    backup="$target.backup.$(date +%Y%m%d%H%M%S)"
-    mv "$target" "$backup"
+if ! command -v chezmoi >/dev/null 2>&1; then
+  if command -v brew >/dev/null 2>&1; then
+    brew install chezmoi
+  else
+    sh -c "$(curl -fsLS https://get.chezmoi.io)" -- -b "$HOME/.local/bin"
+    export PATH="$HOME/.local/bin:$PATH"
   fi
+fi
 
-  ln -sf "$source" "$target"
-}
+# versioned git hooks (pre-commit regenerates the README tools table)
+git -C "$REPO_DIR" config core.hooksPath .githooks
 
-for file in "$DOTFILES_DIR"/.*; do
-  [[ "$(basename "$file")" =~ ^\.(git|gitignore)$ ]] && continue
-  [ -f "$file" ] && link_file "$file" "$HOME/$(basename "$file")"
-done
-
-for entry in "${SYMLINKS[@]}"; do
-  src="$DOTFILES_DIR/${entry%%:*}"
-  dest="$HOME/${entry##*:}"
-  mkdir -p "$(dirname "$dest")"
-  link_file "$src" "$dest"
-done
-
+if [ -f "$KEY" ]; then
+  chezmoi init --source "$REPO_DIR" --apply
+else
+  echo "[warn] age key not found at $KEY: skipping encrypted files (secrets)." >&2
+  echo "       Copy the key there and run: chezmoi apply" >&2
+  chezmoi init --source "$REPO_DIR" --apply --exclude=encrypted
+fi

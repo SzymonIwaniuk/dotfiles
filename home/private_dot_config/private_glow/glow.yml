@@ -1,0 +1,6 @@
+# glow: terminal markdown renderer
+style: "dark"
+mouse: false
+pager: false
+width: 100
+all: false
