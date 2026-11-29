@@ -16,6 +16,7 @@ Managed with [chezmoi](https://www.chezmoi.io/).
 | glow | [charmbracelet/glow](https://github.com/charmbracelet/glow) | Render markdown on the CLI, with pizzazz! |
 | glow.nvim | [ellisonleao/glow.nvim](https://github.com/ellisonleao/glow.nvim) | A markdown preview directly in your neovim. |
 | tealdeer | [tealdeer-rs/tealdeer](https://github.com/tealdeer-rs/tealdeer) | A very fast implementation of tldr in Rust. |
+| tmux | [tmux/tmux](https://github.com/tmux/tmux) | A terminal multiplexer: it enables a number of terminals to be created, accessed, and controlled from a single screen. |
 <!-- END_TOOLS -->
 
 ## Installation
