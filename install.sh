@@ -21,7 +21,7 @@ git -C "$REPO_DIR" config core.hooksPath .githooks
 if [ -f "$KEY" ]; then
   chezmoi init --source "$REPO_DIR" --apply
 else
-  echo "[warn] age key not found at $KEY: skipping encrypted files (secrets)." >&2
-  echo "       Copy the key there and run: chezmoi apply" >&2
+  echo "[warn] age key not found at $KEY: skipping encrypted files (work secrets)." >&2
+  echo "       Only needed on work machines. Copy the key there and run: chezmoi apply" >&2
   chezmoi init --source "$REPO_DIR" --apply --exclude=encrypted
 fi

@@ -10,8 +10,9 @@ Managed with [chezmoi](https://www.chezmoi.io/).
 | ghostty | [ghostty-org/ghostty](https://github.com/ghostty-org/ghostty) | Ghostty is a fast, feature-rich, and cross-platform terminal emulator that uses platform-native UI and GPU acceleration. |
 | oh-my-zsh | [ohmyzsh/ohmyzsh](https://github.com/ohmyzsh/ohmyzsh) | A delightful, community-driven framework for managing your zsh configuration. |
 | git (omz plugin) | [ohmyzsh/ohmyzsh](https://github.com/ohmyzsh/ohmyzsh/tree/master/plugins/git) | Provides many aliases and a few useful functions. |
-| kubectl (omz plugin) | [ohmyzsh/ohmyzsh](https://github.com/ohmyzsh/ohmyzsh/tree/master/plugins/kubectl) | Adds completion for the Kubernetes cluster manager, as well as some aliases for common kubectl commands. |
-| kube-ps1 (omz plugin) | [jonmosco/kube-ps1](https://github.com/jonmosco/kube-ps1) | Kubernetes prompt info for bash, fish, and zsh |
+| kubectl (omz plugin, work) | [ohmyzsh/ohmyzsh](https://github.com/ohmyzsh/ohmyzsh/tree/master/plugins/kubectl) | Adds completion for the Kubernetes cluster manager, as well as some aliases for common kubectl commands. |
+| kube-ps1 (omz plugin, work) | [jonmosco/kube-ps1](https://github.com/jonmosco/kube-ps1) | Kubernetes prompt info for bash, fish, and zsh |
+| direnv (work) | [direnv/direnv](https://github.com/direnv/direnv) | Loads and unloads environment variables depending on the current directory. |
 | yazi | [sxyazi/yazi](https://github.com/sxyazi/yazi) | Blazing fast terminal file manager written in Rust, based on async I/O. |
 | glow | [charmbracelet/glow](https://github.com/charmbracelet/glow) | Render markdown on the CLI, with pizzazz! |
 | glow.nvim | [ellisonleao/glow.nvim](https://github.com/ellisonleao/glow.nvim) | A markdown preview directly in your neovim. |
@@ -31,6 +32,8 @@ git clone https://github.com/SzymonIwaniuk/dotfiles ~/personal/dotfiles
 
 Without the key, `install.sh` skips encrypted files; copy the key later and run `chezmoi apply`.
 
+`chezmoi init` asks once: **Is this a work machine?** Answer `true` only on work machines. Work-only files (`~/.zshrc.work`, `~/.gitconfig.work`, `~/.zsh_secrets_work`) and packages (direnv, kubectl) are skipped otherwise, so personal machines have no Remitly config or `forge` errors. Change the answer later with `chezmoi init --prompt`.
+
 ## Update
 
 ```sh
@@ -39,8 +42,8 @@ chezmoi update    # git pull + apply
 
 ## Secrets
 
-`~/.zsh_secrets` is age-encrypted in the repo and sourced from `.zshrc`. The private key lives at `~/.config/chezmoi/key.txt` and is never committed.
+`~/.zsh_secrets_work` (work machines only) is age-encrypted in the repo and sourced from `.zshrc.work`. The private key lives at `~/.config/chezmoi/key.txt` and is never committed.
 
 ```sh
-chezmoi edit ~/.zsh_secrets    # edit decrypted, re-encrypts on save
+chezmoi edit ~/.zsh_secrets_work    # edit decrypted, re-encrypts on save
 ```

@@ -3,9 +3,6 @@
 	email = {{ .email }}
 [push]
 	default = current
-[url "https://github.com/Remitly"]
-        insteadof = git@github.com:Remitly
-        insteadof = git://github.com/Remitly
 [core]
         autocrlf = input
 {{- $gh := "/usr/bin/gh" }}
@@ -16,3 +13,6 @@
 [credential "https://gist.github.com"]
 	helper =
 	helper = !{{ $gh }} auth git-credential
+# work overrides; the file only exists on work machines (git ignores a missing include)
+[include]
+	path = ~/.gitconfig.work

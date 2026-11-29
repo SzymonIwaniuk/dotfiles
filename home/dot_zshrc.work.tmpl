@@ -1,0 +1,41 @@
+# Work shell config. Managed by chezmoi, only applied on machines with work=true.
+# Sourced from ~/.zshrc before oh-my-zsh loads, so `plugins+=` takes effect.
+
+# oh-my-zsh plugins used at work
+plugins+=(kubectl kube-ps1)
+KUBE_PS1_CTX_COLOR='blue'
+KUBE_PS1_PREFIX_COLOR='blue'
+KUBE_PS1_SUFFIX_COLOR='blue'
+KUBE_PS1_NS_COLOR='blue'
+KUBE_PS1_SYMBOL_ENABLE=false
+
+# aliases
+alias sredev='forge auth aws --role DeveloperAccess --role sre-dev-role --account "Remitly Product"'
+alias mainremitly='aws sso login --sso-session mainremitly'
+
+# tokens from forge
+export github='{"username": "szymoniwaniuk0", "accessToken": "'$(forge auth github)'"}'
+export GITHUB_PERSONAL_ACCESS_TOKEN="$(echo "$github" | jq -r '.accessToken')"
+export okta_oidc="$(forge auth okta --domain prod)"
+
+# age-encrypted secrets (PD_TOKEN etc.), decrypted by chezmoi to ~/.zsh_secrets_work
+[ -f "$HOME/.zsh_secrets_work" ] && source "$HOME/.zsh_secrets_work"
+
+command -v direnv >/dev/null 2>&1 && eval "$(direnv hook zsh)"
+
+{{ if eq .chezmoi.os "darwin" -}}
+# VPN tunnel MTU resets to 1500 on reconnect, which breaks TLS to EKS ("TLS handshake timeout")
+vpnmtu() {
+  local ifc mtu
+  ifc=$(route -n get 10.60.192.68 2>/dev/null | awk '/interface:/ {print $2}')
+  [[ $ifc == utun* ]] || return 0
+  mtu=$(ifconfig "$ifc" | awk '/mtu/ {print $NF; exit}')
+  (( mtu > 1350 )) || return 0
+  if [[ $1 == -q ]]; then
+    sudo -n /sbin/ifconfig "$ifc" mtu 1350 2>/dev/null || echo "VPN $ifc mtu $mtu, run: vpnmtu"
+  else
+    sudo /sbin/ifconfig "$ifc" mtu 1350 && echo "$ifc mtu 1350"
+  fi
+}
+vpnmtu -q
+{{- end }}

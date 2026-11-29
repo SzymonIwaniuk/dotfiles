@@ -1,0 +1,7 @@
+# Work git config. Managed by chezmoi, only applied on machines with work=true.
+# Included from ~/.gitconfig; later keys override the personal defaults.
+[user]
+	email = {{ .workEmail }}
+[url "https://github.com/Remitly"]
+	insteadof = git@github.com:Remitly
+	insteadof = git://github.com/Remitly
