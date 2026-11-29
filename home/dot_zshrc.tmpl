@@ -70,7 +70,7 @@ ZSH_THEME="example"
 # Custom plugins may be added to $ZSH_CUSTOM/plugins/
 # Example format: plugins=(rails git textmate ruby lighthouse)
 # Add wisely, as too many plugins slow down shell startup.
-plugins=(git)
+plugins=(git kubectl kube-ps1)
 
 source $ZSH/oh-my-zsh.sh
 
@@ -103,28 +103,66 @@ source $ZSH/oh-my-zsh.sh
 # alias zshconfig="mate ~/.zshrc"
 # alias ohmyzsh="mate ~/.oh-my-zsh"
 hash -d uni=$HOME/personal/university
-eval "$(~/.local/bin/mise activate zsh)"
-eval "$(/Users/szymoniwaniuk/.local/bin/mise activate zsh)"
+# eval "$(~/.local/bin/mise activate zsh)"
+# eval "$(/Users/szymoniwaniuk/.local/bin/mise activate zsh)"
 
-export PATH="$PATH:/Users/szymoniwaniuk/personal/university/erlang_elixir/lab4"
+# export PATH="$PATH:/Users/szymoniwaniuk/personal/university/erlang_elixir/lab4"
 # Added by Antigravity
-export PATH="/Users/szymoniwaniuk/.antigravity/antigravity/bin:$PATH"
+# export PATH="/Users/szymoniwaniuk/.antigravity/antigravity/bin:$PATH"
 
 
 # bun completions
-[ -s "/Users/szymoniwaniuk/.bun/_bun" ] && source "/Users/szymoniwaniuk/.bun/_bun"
+# [ -s "/Users/szymoniwaniuk/.bun/_bun" ] && source "/Users/szymoniwaniuk/.bun/_bun"
 
 # bun
-export BUN_INSTALL="$HOME/.bun"
-export PATH="$BUN_INSTALL/bin:$PATH"
+# export BUN_INSTALL="$HOME/.bun"
+# export PATH="$BUN_INSTALL/bin:$PATH"
 
 # >>> juliaup initialize >>>
 
 # !! Contents within this block are managed by juliaup !!
 
-path=('/Users/szymoniwaniuk/.juliaup/bin' $path)
-export PATH
+# path=('/Users/szymoniwaniuk/.juliaup/bin' $path)
+# export PATH
 # Tab completion for juliaup and julia channel selection
-[ -f "/Users/szymoniwaniuk/.julia/juliaup/completions/zsh.zsh" ] && source "/Users/szymoniwaniuk/.julia/juliaup/completions/zsh.zsh"
+# [ -f "/Users/szymoniwaniuk/.julia/juliaup/completions/zsh.zsh" ] && source "/Users/szymoniwaniuk/.julia/juliaup/completions/zsh.zsh"
 
 # <<< juliaup initialize <<<
+#
+# Remitly config
+alias sredev='forge auth aws --role DeveloperAccess --role sre-dev-role --account "Remitly Product"'
+alias mainremitly='aws sso login --sso-session mainremitly'
+export PATH="$HOME/.local/bin:$PATH"
+KUBE_PS1_CTX_COLOR='blue'
+KUBE_PS1_PREFIX_COLOR='blue'
+KUBE_PS1_SUFFIX_COLOR='blue'
+KUBE_PS1_NS_COLOR='blue'
+KUBE_PS1_SYMBOL_ENABLE=false
+export github='{"username": "szymoniwaniuk0", "accessToken": "'$(forge auth github)'"}'
+export GITHUB_PERSONAL_ACCESS_TOKEN="$(echo "$github" | jq -r '.accessToken')"
+export okta_oidc="$(forge auth okta --domain prod)"
+# Local secrets (PD_TOKEN etc.): age-encrypted in the dotfiles repo, decrypted by chezmoi to ~/.zsh_secrets
+[ -f "$HOME/.zsh_secrets" ] && source "$HOME/.zsh_secrets"
+
+export NVM_DIR="$HOME/.nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
+[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+
+eval "$(direnv hook zsh)"
+
+{{ if eq .chezmoi.os "darwin" -}}
+# VPN tunnel MTU resets to 1500 on reconnect, which breaks TLS to EKS ("TLS handshake timeout")
+vpnmtu() {
+  local ifc mtu
+  ifc=$(route -n get 10.60.192.68 2>/dev/null | awk '/interface:/ {print $2}')
+  [[ $ifc == utun* ]] || return 0
+  mtu=$(ifconfig "$ifc" | awk '/mtu/ {print $NF; exit}')
+  (( mtu > 1350 )) || return 0
+  if [[ $1 == -q ]]; then
+    sudo -n /sbin/ifconfig "$ifc" mtu 1350 2>/dev/null || echo "VPN $ifc mtu $mtu, run: vpnmtu"
+  else
+    sudo /sbin/ifconfig "$ifc" mtu 1350 && echo "$ifc mtu 1350"
+  fi
+}
+vpnmtu -q
+{{- end }}

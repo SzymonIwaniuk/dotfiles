@@ -1,0 +1,5 @@
+# source "/Users/szymoniwaniuk/.rover/env"
+# . "$HOME/.cargo/env"
+
+# tldr (tealdeer): read config from ~/.config instead of ~/Library/Application Support on macOS
+export TEALDEER_CONFIG_DIR="$HOME/.config/tealdeer"

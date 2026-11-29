@@ -1,0 +1,12 @@
+{{- $name := promptStringOnce . "name" "Git name" "Szymon Iwaniuk" -}}
+{{- $email := promptStringOnce . "email" "Git email" "szymoni@remitly.com" -}}
+sourceDir = {{ .chezmoi.workingTree | quote }}
+encryption = "age"
+
+[age]
+    identity = {{ joinPath .chezmoi.homeDir ".config/chezmoi/key.txt" | quote }}
+    recipient = "age1wyhu5uxxhafjt2pv5ea7puxj0yd9tezz0gf3vjtr0he9js5xtvesjlp3sf"
+
+[data]
+    name = {{ $name | quote }}
+    email = {{ $email | quote }}

@@ -1,0 +1,10 @@
+# Packages installed by run_onchange_before_20-install-packages.sh.tmpl.
+# Editing a list re-runs the script on the next `chezmoi apply`.
+
+[packages.darwin]
+brews = ["yazi", "glow", "tealdeer"]
+
+[packages.linux]
+# Used with Homebrew (Linuxbrew) when present, otherwise pacman.
+brews = ["yazi", "glow", "tealdeer"]
+pacman = ["yazi", "glow", "tealdeer"]

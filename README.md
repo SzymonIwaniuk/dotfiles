@@ -1,0 +1,45 @@
+# dotfiles
+
+Managed with [chezmoi](https://www.chezmoi.io/).
+
+<!-- BEGIN_TOOLS -->
+| Tool | Repo | Description |
+|---|---|---|
+| chezmoi | [twpayne/chezmoi](https://github.com/twpayne/chezmoi) | Manage your dotfiles across multiple diverse machines, securely. |
+| age | [FiloSottile/age](https://github.com/FiloSottile/age) | A simple, modern and secure encryption tool (and Go library) with small explicit keys, no config options, and UNIX-style composability. |
+| ghostty | [ghostty-org/ghostty](https://github.com/ghostty-org/ghostty) | Ghostty is a fast, feature-rich, and cross-platform terminal emulator that uses platform-native UI and GPU acceleration. |
+| oh-my-zsh | [ohmyzsh/ohmyzsh](https://github.com/ohmyzsh/ohmyzsh) | A delightful, community-driven framework for managing your zsh configuration. |
+| git (omz plugin) | [ohmyzsh/ohmyzsh](https://github.com/ohmyzsh/ohmyzsh/tree/master/plugins/git) | Provides many aliases and a few useful functions. |
+| kubectl (omz plugin) | [ohmyzsh/ohmyzsh](https://github.com/ohmyzsh/ohmyzsh/tree/master/plugins/kubectl) | Adds completion for the Kubernetes cluster manager, as well as some aliases for common kubectl commands. |
+| kube-ps1 (omz plugin) | [jonmosco/kube-ps1](https://github.com/jonmosco/kube-ps1) | Kubernetes prompt info for bash, fish, and zsh |
+| yazi | [sxyazi/yazi](https://github.com/sxyazi/yazi) | Blazing fast terminal file manager written in Rust, based on async I/O. |
+| glow | [charmbracelet/glow](https://github.com/charmbracelet/glow) | Render markdown on the CLI, with pizzazz! |
+| glow.nvim | [ellisonleao/glow.nvim](https://github.com/ellisonleao/glow.nvim) | A markdown preview directly in your neovim. |
+| tealdeer | [tealdeer-rs/tealdeer](https://github.com/tealdeer-rs/tealdeer) | A very fast implementation of tldr in Rust. |
+<!-- END_TOOLS -->
+
+## Installation
+
+```sh
+# copy the age key from another machine first (needed for secrets)
+mkdir -p ~/.config/chezmoi && cp key.txt ~/.config/chezmoi/key.txt && chmod 600 ~/.config/chezmoi/key.txt
+
+git clone https://github.com/SzymonIwaniuk/dotfiles ~/personal/dotfiles
+~/personal/dotfiles/install.sh
+```
+
+Without the key, `install.sh` skips encrypted files; copy the key later and run `chezmoi apply`.
+
+## Update
+
+```sh
+chezmoi update    # git pull + apply
+```
+
+## Secrets
+
+`~/.zsh_secrets` is age-encrypted in the repo and sourced from `.zshrc`. The private key lives at `~/.config/chezmoi/key.txt` and is never committed.
+
+```sh
+chezmoi edit ~/.zsh_secrets    # edit decrypted, re-encrypts on save
+```

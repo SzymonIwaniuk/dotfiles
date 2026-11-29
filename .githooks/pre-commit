@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Regenerate the README tools table when its source data (or generator) is staged.
+# Never blocks a commit: on failure (offline, gh not authed) it warns and continues.
+cd "$(git rev-parse --show-toplevel)" || exit 0
+
+if git diff --cached --name-only | grep -qE '^(home/\.chezmoidata/tools\.toml|scripts/update-readme\.sh)$'; then
+  if ./scripts/update-readme.sh; then
+    git add README.md
+  else
+    echo "pre-commit: README table NOT updated (see error above); commit continues" >&2
+  fi
+fi
+exit 0

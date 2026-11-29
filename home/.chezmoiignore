@@ -1,0 +1,6 @@
+# Per-OS ignores (patterns match TARGET paths). glow reads ~/Library/Preferences/glow on macOS, ~/.config/glow elsewhere.
+{{ if eq .chezmoi.os "darwin" -}}
+.config/glow
+{{ else -}}
+Library
+{{ end -}}

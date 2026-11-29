@@ -1,2 +1,5 @@
 .DS_Store
 *.backup.*
+.zsh_secrets
+*.secrets
+key.txt
