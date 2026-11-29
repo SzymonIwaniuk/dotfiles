@@ -30,14 +30,19 @@ path = "tree/master/plugins/git"
 description = "Provides many aliases and a few useful functions."
 
 [[tools]]
-name = "kubectl (omz plugin)"
+name = "kubectl (omz plugin, work)"
 repo = "ohmyzsh/ohmyzsh"
 path = "tree/master/plugins/kubectl"
 description = "Adds completion for the Kubernetes cluster manager, as well as some aliases for common kubectl commands."
 
 [[tools]]
-name = "kube-ps1 (omz plugin)"
+name = "kube-ps1 (omz plugin, work)"
 repo = "jonmosco/kube-ps1"
+
+[[tools]]
+name = "direnv (work)"
+repo = "direnv/direnv"
+description = "Loads and unloads environment variables depending on the current directory."
 
 [[tools]]
 name = "yazi"

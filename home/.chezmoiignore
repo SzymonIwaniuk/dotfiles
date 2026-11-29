@@ -4,3 +4,9 @@
 {{ else -}}
 Library
 {{ end -}}
+# Work files exist only on machines answered "work" at `chezmoi init`.
+{{ if not .work -}}
+.zshrc.work
+.gitconfig.work
+.zsh_secrets_work
+{{ end -}}

@@ -1,17 +1,17 @@
 #!/bin/bash
-# Packages: {{ .packages | toJson }}
-# (the line above makes chezmoi re-run this script whenever .chezmoidata/packages.toml changes)
+# Packages: {{ .packages | toJson }} work={{ .work }}
+# (the line above makes chezmoi re-run this script whenever .chezmoidata/packages.toml or the work flag changes)
 {{ if eq .chezmoi.os "darwin" -}}
 if ! command -v brew >/dev/null 2>&1; then
   echo "[warn] Homebrew not found; install it from https://brew.sh then run: chezmoi apply" >&2
   exit 0
 fi
-brew install {{ .packages.darwin.brews | join " " }} || echo "[warn] some brew packages failed" >&2
+brew install {{ .packages.darwin.brews | join " " }}{{ if .work }} {{ .packages.work.brews | join " " }}{{ end }} || echo "[warn] some brew packages failed" >&2
 {{ else if eq .chezmoi.os "linux" -}}
 if command -v brew >/dev/null 2>&1; then
-  brew install {{ .packages.linux.brews | join " " }} || echo "[warn] some brew packages failed" >&2
+  brew install {{ .packages.linux.brews | join " " }}{{ if .work }} {{ .packages.work.brews | join " " }}{{ end }} || echo "[warn] some brew packages failed" >&2
 elif command -v pacman >/dev/null 2>&1; then
-  sudo pacman -S --needed --noconfirm {{ .packages.linux.pacman | join " " }} || echo "[warn] some pacman packages failed" >&2
+  sudo pacman -S --needed --noconfirm {{ .packages.linux.pacman | join " " }}{{ if .work }} {{ .packages.work.pacman | join " " }}{{ end }} || echo "[warn] some pacman packages failed" >&2
 else
   echo "[warn] no supported package manager (brew/pacman); install manually: {{ .packages.linux.brews | join " " }}" >&2
 fi
