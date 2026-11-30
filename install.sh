@@ -15,9 +15,6 @@ if ! command -v chezmoi >/dev/null 2>&1; then
   fi
 fi
 
-# versioned git hooks (pre-commit regenerates the README tools table)
-git -C "$REPO_DIR" config core.hooksPath .githooks
-
 if [ -f "$KEY" ]; then
   chezmoi init --source "$REPO_DIR" --apply
 else

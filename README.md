@@ -1,39 +1,102 @@
-# dotfiles
+# dotfiles - my terminal setup, managed with chezmoi.
 
-Managed with [chezmoi](https://www.chezmoi.io/).
+A terminal-centered development environment built around:
+- ghostty (fast, gpu-accelerated terminal emulator)
+- zsh
+- neovim (modal editor configured in Lua)
+- chezmoi (cross machine dotfiles manager)
 
-<!-- BEGIN_TOOLS -->
-| Tool | Repo | Description |
-|---|---|---|
-| chezmoi | [twpayne/chezmoi](https://github.com/twpayne/chezmoi) | Manage your dotfiles across multiple diverse machines, securely. |
-| age | [FiloSottile/age](https://github.com/FiloSottile/age) | A simple, modern and secure encryption tool (and Go library) with small explicit keys, no config options, and UNIX-style composability. |
-| ghostty | [ghostty-org/ghostty](https://github.com/ghostty-org/ghostty) | Ghostty is a fast, feature-rich, and cross-platform terminal emulator that uses platform-native UI and GPU acceleration. |
-| oh-my-zsh | [ohmyzsh/ohmyzsh](https://github.com/ohmyzsh/ohmyzsh) | A delightful, community-driven framework for managing your zsh configuration. |
-| git | [ohmyzsh/ohmyzsh](https://github.com/ohmyzsh/ohmyzsh/tree/master/plugins/git) | Provides many aliases and a few useful functions. |
-| kubectl | [ohmyzsh/ohmyzsh](https://github.com/ohmyzsh/ohmyzsh/tree/master/plugins/kubectl) | Adds completion for the Kubernetes cluster manager, as well as some aliases for common kubectl commands. |
-| kube-ps1 | [jonmosco/kube-ps1](https://github.com/jonmosco/kube-ps1) | Kubernetes prompt info for bash, fish, and zsh |
-| k9s | [derailed/k9s](https://github.com/derailed/k9s) | Kubernetes CLI To Manage Your Clusters In Style! |
-| direnv | [direnv/direnv](https://github.com/direnv/direnv) | Loads and unloads environment variables depending on the current directory. |
-| yazi | [sxyazi/yazi](https://github.com/sxyazi/yazi) | Blazing fast terminal file manager written in Rust, based on async I/O. |
-| glow | [charmbracelet/glow](https://github.com/charmbracelet/glow) | Render markdown on the CLI, with pizzazz! |
-| glow.nvim | [ellisonleao/glow.nvim](https://github.com/ellisonleao/glow.nvim) | A markdown preview directly in your neovim. |
-| tealdeer | [tealdeer-rs/tealdeer](https://github.com/tealdeer-rs/tealdeer) | A very fast implementation of tldr in Rust. |
-| tmux | [tmux/tmux](https://github.com/tmux/tmux) | A terminal multiplexer: it enables a number of terminals to be created, accessed, and controlled from a single screen. |
-<!-- END_TOOLS -->
+These dotfiles aim for a minimal, keyboard-first workflow with sensible defaults, where a fresh machine goes from empty to ready with a single command.
+
+---
+
+- Supported and tested on:
+  - macOS
+- Package setup is also written for Linux (Homebrew or pacman) but not tested yet.
+
+---
+
+## Key components
+
+- zsh: oh-my-zsh theme, plugins, aliases, and a separate work-only config
+- git: shared config, with a work-only include
+- ghostty: theme
+- neovim: kickstart.nvim fork, pulled in as a chezmoi external
+- yazi, glow, tealdeer, k9s: tool configs
+- chezmoi: templates per OS, work flag, encrypted secrets, install scripts
+
+---
+
+## Tools configured by these dotfiles
+
+- zsh
+- oh-my-zsh
+- git
+- ghostty
+- neovim
+- yazi
+- glow
+- tealdeer
+- k9s
+
+## Additional tools used
+
+- tmux
+- gh
+- jq
+- ripgrep
+- tree
+- watch
+- uv
+- mise
+- tree-sitter-cli
+- node
+- go
+
+Optional
+- direnv
+- kubectl
+- kube-ps1
+- k9s
+- helm
+- terraform
+- terraform-docs
+
+---
+
+## Highlights
+
+- One flag separates work from personal machines
+  - `chezmoi init` asks once whether this is a work machine. Work-only files (`~/.zshrc.work`, `~/.gitconfig.work`, `~/.zsh_secrets_work`) and packages are skipped otherwise, so personal machines get a clean shell with no missing-command errors.
+
+- Secrets stay out of git in plain text
+  - Work secrets are age-encrypted in the repo. The private key lives only on the machine, at `~/.config/chezmoi/key.txt`.
+
+- Safe, repeatable installs
+  - Packages are listed in `home/.chezmoidata/packages.toml`. The installer only installs what is missing, so `chezmoi apply` never upgrades existing packages.
+
+---
 
 ## Installation
 
+Clone the repository and run `install.sh`. It installs chezmoi if needed, then initializes and applies everything.
+
 ```sh
-# copy the age key from another machine first (needed for secrets)
 mkdir -p ~/.config/chezmoi && cp key.txt ~/.config/chezmoi/key.txt && chmod 600 ~/.config/chezmoi/key.txt
 
 git clone https://github.com/SzymonIwaniuk/dotfiles ~/personal/dotfiles
 ~/personal/dotfiles/install.sh
 ```
 
-Without the key, `install.sh` skips encrypted files; copy the key later and run `chezmoi apply`.
+What it does:
+- Installs chezmoi and the packages for your OS.
+- Asks once whether this is a work machine (change later with `chezmoi init --prompt`).
+- Installs oh-my-zsh if it is missing.
+- Applies the configs and clones the neovim config.
 
-`chezmoi init` asks once: **Is this a work machine?** Answer `true` only on work machines. Work-only files (`~/.zshrc.work`, `~/.gitconfig.work`, `~/.zsh_secrets_work`) and packages (direnv, kubectl) are skipped otherwise, so personal machines have no Remitly config or `forge` errors. Change the answer later with `chezmoi init --prompt`.
+Without the age key, encrypted files are skipped. Copy the key later and run `chezmoi apply`.
+
+---
 
 ## Update
 
@@ -41,10 +104,16 @@ Without the key, `install.sh` skips encrypted files; copy the key later and run 
 chezmoi update    # git pull + apply
 ```
 
-## Secrets
+---
 
-`~/.zsh_secrets_work` (work machines only) is age-encrypted in the repo and sourced from `.zshrc.work`. The private key lives at `~/.config/chezmoi/key.txt` and is never committed.
+## Secrets
 
 ```sh
 chezmoi edit ~/.zsh_secrets_work    # edit decrypted, re-encrypts on save
 ```
+
+---
+
+## Contributing / Personalization
+
+These dotfiles are opinionated but meant to be readable. Fork or copy what you need, and keep machine-specific values out of version control.

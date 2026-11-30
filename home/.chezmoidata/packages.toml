@@ -2,12 +2,12 @@
 # This file is the source of truth for what gets installed. Editing a list re-runs the script on the next `chezmoi apply`.
 
 [packages.darwin]
-brews = ["yazi", "glow", "tealdeer", "tmux", "neovim", "gh", "jq", "ripgrep", "tree", "watch", "uv", "mise"]
+brews = ["yazi", "glow", "tealdeer", "tmux", "neovim", "gh", "jq", "ripgrep", "tree", "watch", "uv", "mise", "tree-sitter-cli", "node", "go"]
 
 [packages.linux]
 # Used with Homebrew (Linuxbrew) when present, otherwise pacman.
-brews = ["yazi", "glow", "tealdeer", "tmux", "neovim", "gh", "jq", "ripgrep", "tree", "watch", "uv", "mise"]
-pacman = ["yazi", "glow", "tealdeer", "tmux", "neovim", "github-cli", "jq", "ripgrep", "tree", "procps-ng", "uv", "mise"]
+brews = ["yazi", "glow", "tealdeer", "tmux", "neovim", "gh", "jq", "ripgrep", "tree", "watch", "uv", "mise", "tree-sitter-cli", "node", "go"]
+pacman = ["yazi", "glow", "tealdeer", "tmux", "neovim", "github-cli", "jq", "ripgrep", "tree", "procps-ng", "uv", "mise", "tree-sitter-cli", "nodejs", "npm", "go"]
 
 # Extra packages only on machines flagged work=true.
 [packages.work]
