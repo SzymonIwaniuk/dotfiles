@@ -42,7 +42,13 @@ func postSwipe(_ phase: Int64, _ dir: Direction, velocity: Double) {
     ev.post(tap: .cgSessionEventTap)
 }
 
+func log(_ msg: String) { FileHandle.standardError.write("\(Date()) \(msg)\n".data(using: .utf8)!) }
+
+var lastSwitch = Date.distantPast
+
 func switchSpace(_ dir: Direction, steps: Int = 1) {
+    lastSwitch = Date()
+    log("switch \(dir) x\(steps) trusted=\(AXIsProcessTrusted())")
     for _ in 0..<steps {
         for phase: Int64 in [1, 2, 4] { postSwipe(phase, dir, velocity: 2000 * Double(steps)) }
     }
@@ -50,6 +56,8 @@ func switchSpace(_ dir: Direction, steps: Int = 1) {
 
 // MARK: cmd-tab: follow the activated app to its Space
 func followApp(_ app: NSRunningApplication) {
+    // Our own switch activates the app on the new Space; following that would bounce back.
+    guard Date().timeIntervalSince(lastSwitch) > 0.7 else { return }
     let pid = app.processIdentifier
     let info = CGWindowListCopyWindowInfo([.optionAll, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] ?? []
     let windows = info.filter {
@@ -105,6 +113,7 @@ if let cmd = args.first {
 if !AXIsProcessTrustedWithOptions([kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary) {
     FileHandle.standardError.write("spaces: grant Accessibility in System Settings, then restart\n".data(using: .utf8)!)
 }
+log("started trusted=\(AXIsProcessTrusted())")
 let app = NSApplication.shared
 app.setActivationPolicy(.prohibited)
 registerHotKeys()
