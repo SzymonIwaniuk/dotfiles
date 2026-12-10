@@ -1,39 +1,17 @@
 #!/usr/bin/env swift
 // menubar-tidy: keep the macOS menu bar down to battery, input source, Control Center and clock.
-// 1. Hides system items (Wi-Fi, Bluetooth, Now Playing, Spotlight) through their defaults keys.
-// 2. Adds a chevron toggle plus a separator. Everything left of the separator is pushed off-screen
-//    while collapsed; click the chevron to show it again.
-// One-time setup: cmd-drag the separator (│) and chevron so they sit just left of the battery icon.
+// Adds a chevron toggle plus a separator next to the battery icon. Everything left of the separator
+// is pushed off-screen while collapsed; click the chevron to show it again.
+// System icons (Wi-Fi, Bluetooth, Now Playing, Spotlight): cmd-drag them off the menu bar once,
+// macOS 26 ignores scripted defaults for them.
 import AppKit
 
-// MARK: system items
-let hide: [(domain: String, key: String)] = [
-    ("com.apple.controlcenter", "NSStatusItem VisibleCC WiFi"),
-    ("com.apple.controlcenter", "NSStatusItem VisibleCC Bluetooth"),
-    ("com.apple.controlcenter", "NSStatusItem VisibleCC NowPlaying"),
-    ("com.apple.Spotlight", "NSStatusItem VisibleCC Item-0"),
-]
-let show: [(domain: String, key: String)] = [
-    ("com.apple.controlcenter", "NSStatusItem VisibleCC Battery"),
-]
-
-func set(_ domain: String, _ key: String, _ value: Bool) -> Bool {
-    let current = CFPreferencesCopyAppValue(key as CFString, domain as CFString) as? Bool
-    guard current != value else { return false }
-    CFPreferencesSetAppValue(key as CFString, value as CFBoolean, domain as CFString)
-    CFPreferencesAppSynchronize(domain as CFString)
-    return true
-}
-
-var changed = false
-for item in hide { changed = set(item.domain, item.key, false) || changed }
-for item in show { changed = set(item.domain, item.key, true) || changed }
-if changed {
-    let p = Process()
-    p.executableURL = URL(fileURLWithPath: "/usr/bin/killall")
-    p.arguments = ["ControlCenter", "Spotlight"]
-    try? p.run()
-    p.waitUntilExit()
+// Start the toggle and separator just left of the battery icon (macOS stores positions as
+// points from the right edge; Battery sits at ~285). cmd-drag them later if needed.
+let defaults = UserDefaults.standard
+for (name, pos) in [("menubar-tidy.toggle", 300.0), ("menubar-tidy.separator", 310.0)] {
+    let key = "NSStatusItem Preferred Position \(name)"
+    if defaults.object(forKey: key) == nil { defaults.set(pos, forKey: key) }
 }
 
 // MARK: third-party items
