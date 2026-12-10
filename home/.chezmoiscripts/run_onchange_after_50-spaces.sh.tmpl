@@ -8,12 +8,15 @@ BIN="$HOME/.local/bin/spaces"
 PLIST="$HOME/Library/LaunchAgents/com.szymoni.spaces.plist"
 mkdir -p "$HOME/.local/bin"
 swiftc -O -o "$BIN" "$HOME/.local/src/spaces.swift"
-codesign -s - -f -i com.szymoni.spaces "$BIN"
-# A rebuilt binary loses its Accessibility grant; drop the stale entry so macOS prompts again.
-tccutil reset Accessibility com.szymoni.spaces >/dev/null 2>&1 || true
+# Sign with the self-signed "spaces-codesign" identity when present: macOS then ties the
+# Accessibility grant to that certificate, so it survives rebuilds. Fallback: ad-hoc (re-grant after each build).
+if security find-identity -p codesigning | grep -q '"spaces-codesign"'; then
+  codesign -s spaces-codesign -f -i com.szymoni.spaces "$BIN"
+else
+  codesign -s - -f -i com.szymoni.spaces "$BIN"
+  open "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"
+fi
 
 launchctl bootout "gui/$(id -u)" "$PLIST" 2>/dev/null || true
 launchctl bootstrap "gui/$(id -u)" "$PLIST"
-echo "spaces: turn on spaces in System Settings > Privacy & Security > Accessibility, then: launchctl kickstart -k gui/$(id -u)/com.szymoni.spaces" >&2
-open "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"
 {{ end -}}
