@@ -12,3 +12,8 @@ function y() {
 
 # glow: render markdown in the terminal
 alias md='glow'
+
+# fzf: fuzzy history (Ctrl+R), file search (Ctrl+T), and cd (Alt+C)
+if (( $+commands[fzf] )); then
+  source <(fzf --zsh)
+fi
