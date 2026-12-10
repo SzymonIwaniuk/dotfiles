@@ -2,8 +2,7 @@
 // menubar-tidy: keep the macOS menu bar down to battery, input source, Control Center and clock.
 // Adds a chevron toggle plus a separator next to the battery icon. Everything left of the separator
 // is pushed off-screen while collapsed; click the chevron to show it again.
-// System icons (Wi-Fi, Bluetooth, Now Playing, Spotlight): cmd-drag them off the menu bar once,
-// macOS 26 ignores scripted defaults for them.
+// Wi-Fi and Spotlight are moved left of the separator so they hide with the rest.
 import AppKit
 
 // Start the toggle and separator just left of the battery icon (macOS stores positions as
@@ -12,6 +11,29 @@ let defaults = UserDefaults.standard
 for (name, pos) in [("menubar-tidy.toggle", 300.0), ("menubar-tidy.separator", 310.0)] {
     let key = "NSStatusItem Preferred Position \(name)"
     if defaults.object(forKey: key) == nil { defaults.set(pos, forKey: key) }
+}
+
+// Wi-Fi and Spotlight sit right of the battery, so move them left of the separator to hide them too.
+// (macOS 26 ignores scripted visibility keys for system icons, but honours positions.)
+let systemItems: [(domain: String, key: String, pos: Double)] = [
+    ("com.apple.controlcenter", "NSStatusItem Preferred Position WiFi", 400),
+    ("com.apple.Spotlight", "NSStatusItem Preferred Position Item-0", 410),
+]
+var moved = false
+for item in systemItems {
+    let current = CFPreferencesCopyAppValue(item.key as CFString, item.domain as CFString) as? Double
+    if current != item.pos {
+        CFPreferencesSetAppValue(item.key as CFString, item.pos as CFNumber, item.domain as CFString)
+        CFPreferencesAppSynchronize(item.domain as CFString)
+        moved = true
+    }
+}
+if moved {
+    let p = Process()
+    p.executableURL = URL(fileURLWithPath: "/usr/bin/killall")
+    p.arguments = ["ControlCenter", "Spotlight"]
+    try? p.run()
+    p.waitUntilExit()
 }
 
 // MARK: third-party items
