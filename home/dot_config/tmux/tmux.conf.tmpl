@@ -1,0 +1,14 @@
+{{- $p := .palette -}}
+# tmux colours
+set -g default-terminal "tmux-256color"
+set -ga terminal-overrides ",xterm-ghostty:RGB"
+
+set -g status-style "bg={{ $p.gray }},fg={{ $p.text }}"
+set -g status-left "#[bg={{ $p.blue }},fg={{ $p.ground }},bold] #S #[default] "
+set -g status-right "#[bg={{ $p.gray }},fg={{ $p.text }}] %H:%M "
+set -g window-status-format " #I #W "
+set -g window-status-current-format "#[bg={{ $p.text }},fg={{ $p.ground }},bold] #I #W "
+set -g pane-border-style "fg={{ $p.dim }}"
+set -g pane-active-border-style "fg={{ $p.blue }}"
+set -g message-style "bg={{ $p.gray }},fg={{ $p.text }}"
+set -g mode-style "bg={{ $p.gray }},fg={{ $p.text }}"

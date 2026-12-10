@@ -1,0 +1,20 @@
+# palette, 11 colours total
+
+[palette]
+ground    = "#0c0c0c"
+blue      = "#1166ff"
+red       = "#ff4444"
+numbers   = "#fab387"
+text      = "#cdd6f4"
+keywords  = "#cba6f7"
+functions = "#89b4fa"
+strings   = "#a6e3a1"
+gray      = "#313244"
+dim       = "#6c7086"
+white     = "#ffffff"
+
+# terminal colours 0-15
+ansi = [
+  "#313244", "#ff4444", "#a6e3a1", "#fab387", "#1166ff", "#cba6f7", "#89b4fa", "#cdd6f4",
+  "#6c7086", "#ff4444", "#a6e3a1", "#fab387", "#1166ff", "#cba6f7", "#89b4fa", "#ffffff",
+]
