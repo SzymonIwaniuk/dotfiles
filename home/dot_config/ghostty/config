@@ -3,3 +3,4 @@ theme = Monokai Remastered
 split-divider-color = #a0a0a0
 # keep unfocused splits the same black instead of dimming them
 unfocused-split-opacity = 1
+macos-titlebar-style = tabs
