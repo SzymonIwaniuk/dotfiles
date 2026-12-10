@@ -4,5 +4,4 @@
 {{ else -}}
 Library
 .local/bin/menubar-tidy
-.local/src/spaces.swift
 {{ end -}}
