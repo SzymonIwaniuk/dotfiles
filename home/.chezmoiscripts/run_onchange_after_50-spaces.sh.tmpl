@@ -19,9 +19,9 @@ for id in 79 81; do
     || /usr/libexec/PlistBuddy -c "Add :AppleSymbolicHotKeys:$id:enabled bool false" "$HK"
 done
 # cmd-tab: don't let macOS slide to the app's Space; spaces jumps there instantly instead.
-defaults write NSGlobalDomain AppleSpacesSwitchOnActivate -bool false
+defaults write com.apple.dock workspaces-auto-swoosh -bool false
 /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
-killall Dock  # Dock reads AppleSpacesSwitchOnActivate at launch
+killall Dock  # Dock reads workspaces-auto-swoosh at launch
 
 launchctl bootout "gui/$(id -u)" "$PLIST" 2>/dev/null || true
 launchctl bootstrap "gui/$(id -u)" "$PLIST"
