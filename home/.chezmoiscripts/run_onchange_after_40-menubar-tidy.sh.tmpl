@@ -1,0 +1,9 @@
+{{ if eq .chezmoi.os "darwin" -}}
+#!/bin/bash
+# Reload the menubar-tidy launch agent whenever it or its script changes.
+# script: {{ include "dot_local/bin/executable_menubar-tidy" | sha256sum }}
+# plist: {{ include "private_Library/LaunchAgents/com.szymoni.menubar-tidy.plist.tmpl" | sha256sum }}
+PLIST="$HOME/Library/LaunchAgents/com.szymoni.menubar-tidy.plist"
+launchctl bootout "gui/$(id -u)" "$PLIST" 2>/dev/null || true
+launchctl bootstrap "gui/$(id -u)" "$PLIST"
+{{ end -}}

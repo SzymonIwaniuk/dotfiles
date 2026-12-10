@@ -18,12 +18,12 @@ These dotfiles aim for a minimal, keyboard-first workflow with sensible defaults
 
 ## Key components
 
-- zsh: oh-my-zsh theme, plugins, aliases, and a separate work-only config
-- git: shared config, with a work-only include
-- ghostty: theme
+- zsh: oh-my-zsh theme, plugins, aliases
+- git: shared config
+- ghostty: theme, split divider
 - neovim: kickstart.nvim fork, pulled in as a chezmoi external
-- yazi, glow, tealdeer, k9s: tool configs
-- chezmoi: templates per OS, work flag, encrypted secrets, install scripts
+- yazi, glow, tealdeer: tool configs
+- chezmoi: templates per OS, install scripts
 
 ---
 
@@ -37,7 +37,6 @@ These dotfiles aim for a minimal, keyboard-first workflow with sensible defaults
 - yazi
 - glow
 - tealdeer
-- k9s
 
 ## Additional tools used
 
@@ -53,24 +52,9 @@ These dotfiles aim for a minimal, keyboard-first workflow with sensible defaults
 - node
 - go
 
-Optional
-- direnv
-- kubectl
-- kube-ps1
-- k9s
-- helm
-- terraform
-- terraform-docs
-
 ---
 
 ## Highlights
-
-- One flag separates work from personal machines
-  - `chezmoi init` asks once whether this is a work machine. Work-only files (`~/.zshrc.work`, `~/.gitconfig.work`, `~/.zsh_secrets_work`) and packages are skipped otherwise, so personal machines get a clean shell with no missing-command errors.
-
-- Secrets stay out of git in plain text
-  - Work secrets are age-encrypted in the repo. The private key lives only on the machine, at `~/.config/chezmoi/key.txt`.
 
 - Safe, repeatable installs
   - Packages are listed in `home/.chezmoidata/packages.toml`. The installer only installs what is missing, so `chezmoi apply` never upgrades existing packages.
@@ -82,19 +66,14 @@ Optional
 Clone the repository and run `install.sh`. It installs chezmoi if needed, then initializes and applies everything.
 
 ```sh
-mkdir -p ~/.config/chezmoi && cp key.txt ~/.config/chezmoi/key.txt && chmod 600 ~/.config/chezmoi/key.txt
-
 git clone https://github.com/SzymonIwaniuk/dotfiles ~/personal/dotfiles
 ~/personal/dotfiles/install.sh
 ```
 
 What it does:
 - Installs chezmoi and the packages for your OS.
-- Asks once whether this is a work machine (change later with `chezmoi init --prompt`).
 - Installs oh-my-zsh if it is missing.
 - Applies the configs and clones the neovim config.
-
-Without the age key, encrypted files are skipped. Copy the key later and run `chezmoi apply`.
 
 ---
 
@@ -102,14 +81,6 @@ Without the age key, encrypted files are skipped. Copy the key later and run `ch
 
 ```sh
 chezmoi update    # git pull + apply
-```
-
----
-
-## Secrets
-
-```sh
-chezmoi edit ~/.zsh_secrets_work    # edit decrypted, re-encrypts on save
 ```
 
 ---

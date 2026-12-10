@@ -1,0 +1,72 @@
+#!/usr/bin/env swift
+// menubar-tidy: keep the macOS menu bar down to battery, input source, Control Center and clock.
+// 1. Hides system items (Wi-Fi, Bluetooth, Now Playing, Spotlight) through their defaults keys.
+// 2. Adds a chevron toggle plus a separator. Everything left of the separator is pushed off-screen
+//    while collapsed; click the chevron to show it again.
+// One-time setup: cmd-drag the separator (│) and chevron so they sit just left of the battery icon.
+import AppKit
+
+// MARK: system items
+let hide: [(domain: String, key: String)] = [
+    ("com.apple.controlcenter", "NSStatusItem VisibleCC WiFi"),
+    ("com.apple.controlcenter", "NSStatusItem VisibleCC Bluetooth"),
+    ("com.apple.controlcenter", "NSStatusItem VisibleCC NowPlaying"),
+    ("com.apple.Spotlight", "NSStatusItem VisibleCC Item-0"),
+]
+let show: [(domain: String, key: String)] = [
+    ("com.apple.controlcenter", "NSStatusItem VisibleCC Battery"),
+]
+
+func set(_ domain: String, _ key: String, _ value: Bool) -> Bool {
+    let current = CFPreferencesCopyAppValue(key as CFString, domain as CFString) as? Bool
+    guard current != value else { return false }
+    CFPreferencesSetAppValue(key as CFString, value as CFBoolean, domain as CFString)
+    CFPreferencesAppSynchronize(domain as CFString)
+    return true
+}
+
+var changed = false
+for item in hide { changed = set(item.domain, item.key, false) || changed }
+for item in show { changed = set(item.domain, item.key, true) || changed }
+if changed {
+    let p = Process()
+    p.executableURL = URL(fileURLWithPath: "/usr/bin/killall")
+    p.arguments = ["ControlCenter", "Spotlight"]
+    try? p.run()
+    p.waitUntilExit()
+}
+
+// MARK: third-party items
+final class Tidy: NSObject {
+    let toggle = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+    let separator = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+    var collapsed = true
+
+    override init() {
+        super.init()
+        toggle.autosaveName = "menubar-tidy.toggle"
+        separator.autosaveName = "menubar-tidy.separator"
+        separator.button?.title = "│"
+        separator.button?.appearsDisabled = true
+        toggle.button?.target = self
+        toggle.button?.action = #selector(flip)
+        render()
+    }
+
+    @objc func flip() {
+        collapsed.toggle()
+        render()
+    }
+
+    func render() {
+        let symbol = collapsed ? "chevron.compact.left" : "chevron.compact.right"
+        toggle.button?.image = NSImage(systemSymbolName: symbol, accessibilityDescription: "Toggle hidden menu bar items")
+        // A huge separator leaves no room for the items to its left, so macOS hides them.
+        separator.length = collapsed ? 10_000 : NSStatusItem.variableLength
+    }
+}
+
+let app = NSApplication.shared
+app.setActivationPolicy(.accessory)
+let tidy = Tidy()
+app.run()

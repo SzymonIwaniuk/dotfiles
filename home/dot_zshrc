@@ -74,9 +74,6 @@ plugins=(git)
 
 export PATH="$HOME/.local/bin:$PATH"
 
-# Work config: only present on machines flagged as work; adds plugins, so it must load before oh-my-zsh
-[ -f "$HOME/.zshrc.work" ] && source "$HOME/.zshrc.work"
-
 source $ZSH/oh-my-zsh.sh
 
 # User configuration
