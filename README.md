@@ -1,4 +1,5 @@
 # dotfiles managed with chezmoi.
+<img width="1852" height="1226" alt="Screenshot 2026-12-10 at 22 31 08" src="https://github.com/user-attachments/assets/ff404dca-2fc2-439b-9f8e-483ab274957f" />
 
 ## Tools
 
