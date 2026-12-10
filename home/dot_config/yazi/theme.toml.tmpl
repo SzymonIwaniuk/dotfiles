@@ -1,0 +1,43 @@
+{{- $p := .palette -}}
+# yazi colours
+
+[mgr]
+cwd          = { fg = "{{ $p.blue }}", bold = true }
+border_style = { fg = "{{ $p.dim }}" }
+
+[mode]
+normal_main = { fg = "{{ $p.ground }}", bg = "{{ $p.blue }}", bold = true }
+normal_alt  = { fg = "{{ $p.text }}", bg = "{{ $p.gray }}" }
+select_main = { fg = "{{ $p.ground }}", bg = "{{ $p.red }}", bold = true }
+select_alt  = { fg = "{{ $p.text }}", bg = "{{ $p.gray }}" }
+unset_main  = { fg = "{{ $p.ground }}", bg = "{{ $p.red }}", bold = true }
+unset_alt   = { fg = "{{ $p.text }}", bg = "{{ $p.gray }}" }
+
+[status]
+sep_left   = { open = "", close = "" }
+sep_right  = { open = "", close = "" }
+perm_sep   = { fg = "{{ $p.dim }}" }
+perm_type  = { fg = "{{ $p.strings }}" }
+perm_read  = { fg = "{{ $p.numbers }}" }
+perm_write = { fg = "{{ $p.red }}" }
+perm_exec  = { fg = "{{ $p.functions }}" }
+
+[filetype]
+rules = [
+	{ mime = "**/image/*", fg = "{{ $p.numbers }}" },
+	{ mime = "**/{audio,video}/*", fg = "{{ $p.keywords }}" },
+	{ mime = "**/application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,lzma,compress,archive,cpio,arj,xar,ms-cab*}", fg = "{{ $p.red }}" },
+	{ mime = "**/application/{pdf,doc,rtf}", fg = "{{ $p.functions }}" },
+	{ mime = "vfs/{absent,stale}", fg = "{{ $p.dim }}" },
+	{ url = "*", is = "orphan", bg = "{{ $p.red }}" },
+	{ url = "*", is = "exec", fg = "{{ $p.strings }}" },
+	{ url = "*", is = "dummy", bg = "{{ $p.red }}" },
+	{ url = "*/", is = "dummy", bg = "{{ $p.red }}" },
+	{ url = "*/", fg = "{{ $p.blue }}", bold = true },
+]
+
+[icon]
+prepend_conds = [
+	{ if = "dir & hovered", text = "\uf07c", fg = "{{ $p.blue }}" },
+	{ if = "dir", text = "\uf07b", fg = "{{ $p.blue }}" },
+]

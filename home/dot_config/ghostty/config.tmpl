@@ -1,0 +1,14 @@
+{{- $p := .palette -}}
+# ghostty colours
+background = {{ $p.ground }}
+foreground = {{ $p.text }}
+cursor-color = {{ $p.text }}
+cursor-text = {{ $p.ground }}
+selection-background = {{ $p.gray }}
+selection-foreground = {{ $p.text }}
+{{ range $i, $c := $p.ansi -}}
+palette = {{ $i }}={{ $c }}
+{{ end -}}
+split-divider-color = {{ $p.dim }}
+unfocused-split-opacity = 1
+macos-titlebar-style = tabs

@@ -1,5 +1,0 @@
-# yazi theme overrides. Square status bar ends, matching nvim's mini.statusline.
-# Docs: https://yazi-rs.github.io/docs/configuration/theme
-[status]
-sep_left  = { open = "", close = "" }
-sep_right = { open = "", close = "" }

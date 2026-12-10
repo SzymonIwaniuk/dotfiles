@@ -20,7 +20,9 @@ These dotfiles aim for a minimal, keyboard-first workflow with sensible defaults
 
 - zsh: oh-my-zsh theme, plugins, aliases
 - git: shared config
-- ghostty: theme, split divider
+- ghostty: colours from the shared palette, split divider
+- colours: one palette for every tool in `home/.chezmoidata/palette.toml` (nvim keeps a copy in `lua/custom/palette.lua`)
+- tmux: status bar colours
 - neovim: kickstart.nvim fork, pulled in as a chezmoi external
 - yazi, glow, tealdeer: tool configs
 - chezmoi: templates per OS, install scripts
@@ -35,6 +37,7 @@ These dotfiles aim for a minimal, keyboard-first workflow with sensible defaults
 - ghostty
 - neovim
 - yazi
+- tmux
 - glow
 - tealdeer
 
