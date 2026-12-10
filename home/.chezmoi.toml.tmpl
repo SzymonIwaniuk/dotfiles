@@ -1,19 +1,7 @@
 {{- $name := promptStringOnce . "name" "Git name" "Your Name" -}}
 {{- $email := promptStringOnce . "email" "Git email" "user@example.com" -}}
-{{- $work := promptBoolOnce . "work" "Is this a work machine" false -}}
-{{- $workEmail := "" -}}
-{{- if $work -}}
-{{-   $workEmail = promptStringOnce . "workEmail" "Work git email" "user@example.com" -}}
-{{- end -}}
 sourceDir = {{ .chezmoi.workingTree | quote }}
-encryption = "age"
-
-[age]
-    identity = {{ joinPath .chezmoi.homeDir ".config/chezmoi/key.txt" | quote }}
-    recipient = "age1example"
 
 [data]
     name = {{ $name | quote }}
     email = {{ $email | quote }}
-    work = {{ $work }}
-    workEmail = {{ $workEmail | quote }}

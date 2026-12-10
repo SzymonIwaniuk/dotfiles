@@ -8,8 +8,3 @@ brews = ["yazi", "glow", "tealdeer", "tmux", "neovim", "gh", "jq", "ripgrep", "t
 # Used with Homebrew (Linuxbrew) when present, otherwise pacman.
 brews = ["yazi", "glow", "tealdeer", "tmux", "neovim", "gh", "jq", "ripgrep", "tree", "watch", "uv", "mise", "tree-sitter-cli", "node", "go"]
 pacman = ["yazi", "glow", "tealdeer", "tmux", "neovim", "github-cli", "jq", "ripgrep", "tree", "procps-ng", "uv", "mise", "tree-sitter-cli", "nodejs", "npm", "go"]
-
-# Extra packages only on machines flagged work=true.
-[packages.work]
-brews = ["direnv", "kubectl", "k9s", "helm", "hashicorp/tap/terraform", "terraform-docs"]
-pacman = ["direnv", "kubectl", "k9s", "helm"]
