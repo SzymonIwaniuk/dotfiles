@@ -105,6 +105,9 @@ source $ZSH/oh-my-zsh.sh
 # alias zshconfig="mate ~/.zshrc"
 # alias ohmyzsh="mate ~/.oh-my-zsh"
 hash -d uni=$HOME/personal/university
+
+# Pritunl VPN client in the terminal (run with no args for the interactive UI)
+[ -x /Applications/Pritunl.app/Contents/Resources/pritunl-client ] && alias vpn='/Applications/Pritunl.app/Contents/Resources/pritunl-client'
 # eval "$(~/.local/bin/mise activate zsh)"
 # eval "$(/Users/szymoniwaniuk/.local/bin/mise activate zsh)"
 
