@@ -32,6 +32,10 @@ git clone https://github.com/SzymonIwaniuk/dotfiles ~/personal/dotfiles
 ~/personal/dotfiles/install.sh
 ```
 
+## Loop note (macOS)
+
+`loop` opens a small floating note with a checklist for coding interviews. ctrl+opt+M hides or shows it, `loop quit` stops it. The text comes from `~/personal/quant-prep/content/loop.json`.
+
 ## Update
 
 ```sh

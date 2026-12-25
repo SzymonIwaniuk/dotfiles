@@ -4,4 +4,6 @@
 {{ else -}}
 Library
 .local/bin/menubar-tidy
+.local/bin/loop
+.config/loop
 {{ end -}}

@@ -1,0 +1,191 @@
+#!/usr/bin/env swift
+// loop: a small floating note with the seven steps for a coding interview.
+//   loop        start it, or show/hide it when it is already running
+//   loop quit   stop it
+// Hide or show from anywhere: ctrl+opt+M. It never takes keyboard focus from the editor.
+// Text: ~/.config/loop/loop.json. Colours: .chezmoidata/palette.toml.
+import AppKit
+import Carbon
+import SwiftUI
+
+{{ $p := .palette -}}
+enum Ink {
+    static let ground = hex("{{ $p.ground }}"), text = hex("{{ $p.text }}"), dim = hex("{{ $p.dim }}"), gray = hex("{{ $p.gray }}")
+    static let title = hex("{{ $p.keywords }}"), accent = hex("{{ $p.functions }}"), done = hex("{{ $p.strings }}")
+    static func hex(_ s: String) -> Color {
+        let v = Int(s.dropFirst(), radix: 16) ?? 0
+        return Color(red: Double(v >> 16 & 255) / 255, green: Double(v >> 8 & 255) / 255, blue: Double(v & 255) / 255)
+    }
+}
+
+struct Step: Decodable { let title, text, say: String }
+
+final class Note: ObservableObject {
+    static let file = NSHomeDirectory() + "/.config/loop/loop.json"
+    @Published var steps: [Step] = []
+    @Published var small = false
+    @Published var step = 0
+
+    func load() {
+        let data = FileManager.default.contents(atPath: Note.file)
+        steps = data.flatMap { try? JSONDecoder().decode([Step].self, from: $0) }
+            ?? [Step(title: "No text found", text: "Check \(Note.file)", say: "")]
+        step = min(step, steps.count)
+    }
+}
+
+struct NoteView: View {
+    @ObservedObject var note: Note
+    func mono(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font { .system(size: size, weight: weight, design: .monospaced) }
+    func key(_ label: String, on: Bool = false, _ help: String, _ run: @escaping () -> Void) -> some View {
+        Button(action: run) { Text(label).font(mono(11, on ? .bold : .regular)).foregroundColor(on ? Ink.accent : Ink.dim).padding(4).contentShape(Rectangle()) }
+            .buttonStyle(.plain).help(help).accessibilityLabel(help)
+    }
+    var current: String {
+        note.step < note.steps.count ? "\(note.step + 1) \(note.steps[note.step].title)" : "done"
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if note.small {
+                Button { note.small = false } label: {
+                    Text("▸ " + current).font(mono(12, .semibold)).foregroundColor(Ink.title).lineLimit(1).contentShape(Rectangle())
+                }.buttonStyle(.plain).help("Open the note")
+            } else {
+                HStack(spacing: 4) {
+                    Text("loop").font(mono(11, .bold)).foregroundColor(Ink.accent)
+                    Spacer()
+                    key("–", "Make it small") { note.small = true }
+                }
+                Rectangle().fill(Ink.gray).frame(height: 1)
+                loop
+            }
+        }
+        .padding(.horizontal, 12).padding(.vertical, 8)
+        .frame(width: note.small ? nil : 300, alignment: .leading)
+        .fixedSize()
+        .background(Ink.ground)
+        .overlay(Rectangle().stroke(Ink.gray, lineWidth: 1))
+    }
+
+    var loop: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            ForEach(Array(note.steps.enumerated()), id: \.offset) { i, s in
+                Button { note.step = note.step == i ? i + 1 : i } label: {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("\(i < note.step ? "✓" : "\(i + 1)") \(s.title)").font(mono(12, i == note.step ? .bold : .regular))
+                            .foregroundColor(i < note.step ? Ink.done : i == note.step ? Ink.title : Ink.dim)
+                        if i == note.step {
+                            Text(s.text).font(mono(12)).foregroundColor(Ink.text)
+                            if !s.say.isEmpty { Text("“\(s.say)”").font(mono(11)).italic().foregroundColor(Ink.accent) }
+                        }
+                    }
+                    .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
+                }.buttonStyle(.plain).help(i == note.step ? "Done, go to the next step" : "Go to this step")
+            }
+            if note.step >= note.steps.count { key("start again", on: true, "Start with step 1") { note.step = 0 } }
+        }
+    }
+}
+
+final class Host: NSHostingView<NoteView> {
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true } // one click works while another app is active
+    override func rightMouseDown(with event: NSEvent) {
+        let menu = NSMenu()
+        menu.addItem(withTitle: "Hide or show: ctrl+opt+M", action: nil, keyEquivalent: "")
+        menu.addItem(withTitle: "Quit", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "")
+        NSMenu.popUpContextMenu(menu, with: event, for: self)
+    }
+}
+
+final class Panel: NSPanel {
+    override var canBecomeKey: Bool { false } // typing stays in the browser
+}
+
+final class Controller: NSObject {
+    let note = Note(), store = UserDefaults(suiteName: "local.loop")!
+    let panel = Panel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+    lazy var host = Host(rootView: NoteView(note: note))
+    var corner = NSPoint.zero // top right; the note grows down and left from it
+    var watch: Any?, placing = false
+
+    override init() {
+        super.init()
+        note.load()
+        note.small = store.bool(forKey: "small")
+        panel.contentView = host
+        panel.level = .floating
+        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+        panel.isMovableByWindowBackground = true
+        panel.hidesOnDeactivate = false
+        panel.hasShadow = true
+        let screen = NSScreen.main!.visibleFrame
+        corner = NSPoint(x: screen.maxX - 16, y: screen.maxY - 16)
+        if let saved = store.array(forKey: "corner") as? [Double], saved.count == 2 {
+            let p = NSPoint(x: saved[0], y: saved[1])
+            if NSScreen.screens.contains(where: { $0.frame.insetBy(dx: -1, dy: -1).contains(NSPoint(x: p.x - 20, y: p.y - 10)) }) { corner = p }
+        }
+        watch = note.objectWillChange.sink { [weak self] in DispatchQueue.main.async { self?.place() } }
+        NotificationCenter.default.addObserver(self, selector: #selector(moved), name: NSWindow.didMoveNotification, object: panel)
+        DistributedNotificationCenter.default().addObserver(self, selector: #selector(toggle), name: .init("local.loop.toggle"), object: nil, suspensionBehavior: .deliverImmediately)
+        DistributedNotificationCenter.default().addObserver(NSApp!, selector: #selector(NSApplication.terminate(_:)), name: .init("local.loop.quit"), object: nil, suspensionBehavior: .deliverImmediately)
+        place()
+        panel.orderFrontRegardless()
+    }
+    func place() {
+        host.layoutSubtreeIfNeeded()
+        let size = host.fittingSize
+        placing = true
+        panel.setFrame(NSRect(x: corner.x - size.width, y: corner.y - size.height, width: size.width, height: size.height), display: true)
+        placing = false
+        store.set(note.small, forKey: "small")
+    }
+    @objc func moved() {
+        if placing { return }
+        corner = NSPoint(x: panel.frame.maxX, y: panel.frame.maxY)
+        store.set([Double(corner.x), Double(corner.y)], forKey: "corner")
+    }
+    @objc func toggle() {
+        if panel.isVisible { panel.orderOut(nil) } else { note.load(); place(); panel.orderFrontRegardless() }
+    }
+}
+
+let word = CommandLine.arguments.dropFirst().first
+let lock = open(NSTemporaryDirectory() + "local.loop.lock", O_CREAT | O_RDWR, 0o600)
+func send(_ name: String) {
+    DistributedNotificationCenter.default().postNotificationName(.init("local.loop." + name), object: nil, userInfo: nil, deliverImmediately: true)
+}
+switch word {
+case "--run":
+    guard flock(lock, LOCK_EX | LOCK_NB) == 0 else { exit(0) }
+    setsid() // keep running when the terminal closes
+    signal(SIGHUP, SIG_IGN)
+case nil, "quit":
+    let running = flock(lock, LOCK_EX | LOCK_NB) != 0
+    flock(lock, LOCK_UN)
+    if word == "quit" { if running { send("quit") } else { print("loop is not running") }; exit(0) }
+    if running { send("toggle"); exit(0) }
+    let child = Process()
+    child.executableURL = URL(fileURLWithPath: CommandLine.arguments[0])
+    child.arguments = ["--run"]
+    child.standardInput = FileHandle.nullDevice
+    child.standardOutput = FileHandle.nullDevice
+    child.standardError = FileHandle.nullDevice
+    do { try child.run() } catch { print("loop could not start: \(error.localizedDescription)"); exit(1) }
+    print("Hide or show the note with ctrl+opt+M. Stop it with: loop quit")
+    exit(0)
+default:
+    print("Usage: loop [quit]")
+    exit(1)
+}
+
+let app = NSApplication.shared
+app.setActivationPolicy(.accessory)
+let controller = Controller()
+
+// A Carbon hotkey needs no Accessibility permission.
+var hotkey: EventHotKeyRef?
+var pressed = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
+InstallEventHandler(GetApplicationEventTarget(), { _, _, _ in controller.toggle(); return noErr }, 1, &pressed, nil, nil)
+RegisterEventHotKey(UInt32(kVK_ANSI_M), UInt32(controlKey | optionKey), EventHotKeyID(signature: 0x4C4F4F50, id: 1), GetApplicationEventTarget(), 0, &hotkey)
+app.run()
