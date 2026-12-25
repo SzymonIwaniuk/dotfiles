@@ -1,5 +1,5 @@
-{{- $name := promptStringOnce . "name" "Git name" "Your Name" -}}
-{{- $email := promptStringOnce . "email" "Git email" "user@example.com" -}}
+{{- $name := promptStringOnce . "name" "Git name" -}}
+{{- $email := promptStringOnce . "email" "Git email" -}}
 sourceDir = {{ .chezmoi.workingTree | quote }}
 
 [data]
