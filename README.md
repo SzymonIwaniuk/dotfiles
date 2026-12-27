@@ -22,6 +22,7 @@
 - tree-sitter-cli
 - node
 - go
+- fzf
 
 ## Installation
 
