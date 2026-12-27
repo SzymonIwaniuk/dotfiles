@@ -3,8 +3,7 @@
 # Long text can go on in the next, indented line. A comment needs its own line.
 
 - title: Restate
-  text: "-repeat the problem in your own words with example
-         -say what you noticed"
+  text: "repeat the problem in your own words with example, say what you noticed"
 
 - title: Bound
   text: "-ask about size, ordering, ties, duplicates, invalid input, threads."
