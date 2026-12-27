@@ -34,7 +34,9 @@ git clone https://github.com/SzymonIwaniuk/dotfiles ~/personal/dotfiles
 
 ## Loop note (macOS)
 
-`loop` opens a small floating note with a checklist for coding interviews. ctrl+opt+M hides or shows it, `loop quit` stops it. The text comes from `~/personal/quant-prep/content/loop.json`.
+`loop` opens a small floating note with a timer and a checklist for coding interviews. Drag it from any point. ctrl+opt+M hides or shows it, `loop quit` stops it.
+
+To change the text, edit `loop.yaml` in this repo; the open note updates when you save. It needs Apple's command line tools (`xcode-select --install`).
 
 ## Update
 

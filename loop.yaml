@@ -1,0 +1,32 @@
+# Text of the loop note. Save this file and the open note updates by itself.
+# Each step starts with "- title:". text and say are optional.
+# Long text can go on in the next, indented line. A comment needs its own line.
+
+- title: Restate
+  text: "Repeat the problem in your own words with one tiny example."
+  say: "So after these two calls, I should return..., right?"
+
+- title: Bound
+  text: "Ask about size, ordering, ties, duplicates, invalid input, threads."
+  say: "Can timestamps arrive out of order?"
+
+- title: Invariant
+  text: "Say what is always true."
+  say: "The heap top is either live or will be discarded."
+
+- title: Choose
+  text: "Map each operation to a cost, then pick the structure."
+  say: "Cancel is frequent, so I need O(1) lookup by id."
+
+- title: Build
+  text: "Small methods, named types, parsing kept apart from logic."
+  say: "I'll stub this and come back."
+
+- title: Break
+  text: "Run empty, single, duplicate, boundary and failure cases."
+  say: "Let me try cancelling the same id twice."
+
+- title: Extend
+  text: "Volunteer the next constraint."
+  say: "With two writer threads, this update is the critical section."
+

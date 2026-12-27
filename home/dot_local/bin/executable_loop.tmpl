@@ -1,9 +1,13 @@
-#!/usr/bin/env swift
-// loop: a small floating note with the seven steps for a coding interview.
+#!/bin/sh
+//usr/bin/true; xcode-select -p >/dev/null 2>&1 || { echo "loop needs Apple's swift. Install it with: xcode-select --install" >&2; exit 1; }
+//usr/bin/true; exec swift "$0" "$@"
+// The two lines above are run by sh; swift reads them as comments.
+//
+// loop: a small floating note with a timer and the steps for a coding interview.
 //   loop        start it, or show/hide it when it is already running
 //   loop quit   stop it
-// Hide or show from anywhere: ctrl+opt+M. It never takes keyboard focus from the editor.
-// Text: ~/.config/loop/loop.json. Colours: .chezmoidata/palette.toml.
+// Hide or show from anywhere: ctrl+opt+M. Drag it from any point. It never takes keyboard focus from the editor.
+// Text: loop.yaml in the dotfiles repo (linked to ~/.config/loop/loop.yaml). Colours: .chezmoidata/palette.toml.
 import AppKit
 import Carbon
 import SwiftUI
@@ -18,19 +22,86 @@ enum Ink {
     }
 }
 
-struct Step: Decodable { let title, text, say: String }
+struct Step { var title = "", text = "", say = "" }
+
+// Reads the small part of YAML the note needs: a list of steps with title, text and say.
+func parse(_ yaml: String) -> [Step] {
+    let keys: [String: WritableKeyPath<Step, String>] = ["title": \.title, "text": \.text, "say": \.say]
+    var steps: [Step] = [], key: WritableKeyPath<Step, String>?, glue = " "
+    for raw in yaml.components(separatedBy: .newlines) {
+        var line = raw.trimmingCharacters(in: .whitespaces)
+        if line.isEmpty || line.hasPrefix("#") || line == "---" { continue }
+        if line == "-" || line.hasPrefix("- ") {
+            let rest = line.dropFirst().trimmingCharacters(in: .whitespaces)
+            // A dash inside a text block is text, not a new step.
+            if rest.isEmpty || keys.keys.contains(where: { rest.hasPrefix($0 + ":") }) {
+                steps.append(Step()); key = nil; line = rest
+                if line.isEmpty { continue }
+            }
+        }
+        guard let last = steps.indices.last else { continue }
+        if let colon = line.firstIndex(of: ":"), let found = keys[String(line[..<colon])] {
+            key = found
+            line = line[line.index(after: colon)...].trimmingCharacters(in: .whitespaces)
+            glue = line.hasPrefix("|") ? "\n" : " "
+            if ["|", "|-", ">", ">-"].contains(line) { line = "" }
+            steps[last][keyPath: found] = line
+        } else if let key {
+            let old = steps[last][keyPath: key]
+            steps[last][keyPath: key] = old.isEmpty ? line : old + glue + line
+        }
+    }
+    func unquote(_ s: String) -> String {
+        guard s.count > 1, let q = s.first, q == s.last, q == "\"" || q == "'" else { return s }
+        let inner = String(s.dropFirst().dropLast())
+        return q == "'" ? inner.replacingOccurrences(of: "''", with: "'") : inner.replacingOccurrences(of: "\\\"", with: "\"")
+    }
+    return steps.map { Step(title: unquote($0.title), text: unquote($0.text), say: unquote($0.say)) }
+}
 
 final class Note: ObservableObject {
-    static let file = NSHomeDirectory() + "/.config/loop/loop.json"
+    static let file = NSHomeDirectory() + "/.config/loop/loop.yaml"
     @Published var steps: [Step] = []
     @Published var small = false
     @Published var step = 0
+    @Published var stamps: [Int: TimeInterval] = [:] // timer time at which a step was finished
+    @Published var started: Date?                    // nil while paused
+    @Published var saved: TimeInterval = 0           // time counted before the last pause
+    var changed: Date?
 
+    var elapsed: TimeInterval { saved + (started.map { Date().timeIntervalSince($0) } ?? 0) }
+    static func clock(_ t: TimeInterval) -> String {
+        let s = max(0, Int(t))
+        return s < 3600 ? String(format: "%02d:%02d", s / 60, s % 60) : String(format: "%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60)
+    }
+    func startOrPause() {
+        if started != nil { saved = elapsed; started = nil } else { started = Date() }
+    }
+    func reset() { started = nil; saved = 0; stamps = [:]; step = 0 }
+    func press(_ i: Int) {
+        if started == nil && saved == 0 { started = Date() }
+        if i < step {
+            stamps = stamps.filter { $0.key < i }
+            step = i
+        } else {
+            stamps[step] = elapsed
+            step = i == step ? i + 1 : i
+        }
+    }
     func load() {
-        let data = FileManager.default.contents(atPath: Note.file)
-        steps = data.flatMap { try? JSONDecoder().decode([Step].self, from: $0) }
-            ?? [Step(title: "No text found", text: "Check \(Note.file)", say: "")]
+        changed = Note.modified()
+        steps = parse((try? String(contentsOfFile: Note.file, encoding: .utf8)) ?? "")
+        if steps.isEmpty { steps = [Step(title: "No text found", text: "Check \(Note.file)")] }
         step = min(step, steps.count)
+        stamps = stamps.filter { $0.key < step }
+    }
+    static func modified() -> Date? {
+        let real = URL(fileURLWithPath: file).resolvingSymlinksInPath().path
+        return (try? FileManager.default.attributesOfItem(atPath: real))?[.modificationDate] as? Date
+    }
+    func tick() {
+        if Note.modified() != changed { load() }
+        if started != nil { objectWillChange.send() }
     }
 }
 
@@ -48,12 +119,18 @@ struct NoteView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             if note.small {
-                Button { note.small = false } label: {
-                    Text("▸ " + current).font(mono(12, .semibold)).foregroundColor(Ink.title).lineLimit(1).contentShape(Rectangle())
-                }.buttonStyle(.plain).help("Open the note")
+                HStack(spacing: 8) {
+                    timer
+                    Button { note.small = false } label: {
+                        Text("▸ " + current).font(mono(12, .semibold)).foregroundColor(Ink.title).lineLimit(1).contentShape(Rectangle())
+                    }.buttonStyle(.plain).help("Open the note")
+                }
             } else {
                 HStack(spacing: 4) {
-                    Text("loop").font(mono(11, .bold)).foregroundColor(Ink.accent)
+                    timer
+                    key("↺", "Reset the timer and the steps") { note.reset() }
+                    Spacer()
+                    Text("⠿⠿⠿").font(mono(11)).foregroundColor(Ink.dim).help("Drag to move").accessibilityHidden(true)
                     Spacer()
                     key("–", "Make it small") { note.small = true }
                 }
@@ -68,22 +145,36 @@ struct NoteView: View {
         .overlay(Rectangle().stroke(Ink.gray, lineWidth: 1))
     }
 
+    var timer: some View {
+        Button { note.startOrPause() } label: {
+            HStack(spacing: 5) {
+                Image(systemName: note.started == nil ? "play.fill" : "pause.fill").font(.system(size: 9)).frame(width: 10)
+                Text(Note.clock(note.elapsed)).font(mono(12, .bold))
+            }
+            .foregroundColor(note.started == nil ? Ink.dim : Ink.accent).padding(.vertical, 4).contentShape(Rectangle())
+        }.buttonStyle(.plain).help(note.started == nil ? "Start the timer" : "Pause the timer")
+    }
+
     var loop: some View {
         VStack(alignment: .leading, spacing: 5) {
             ForEach(Array(note.steps.enumerated()), id: \.offset) { i, s in
-                Button { note.step = note.step == i ? i + 1 : i } label: {
+                Button { note.press(i) } label: {
                     VStack(alignment: .leading, spacing: 3) {
-                        Text("\(i < note.step ? "✓" : "\(i + 1)") \(s.title)").font(mono(12, i == note.step ? .bold : .regular))
-                            .foregroundColor(i < note.step ? Ink.done : i == note.step ? Ink.title : Ink.dim)
+                        HStack(alignment: .firstTextBaseline) {
+                            Text("\(i < note.step ? "✓" : "\(i + 1)") \(s.title)").font(mono(12, i == note.step ? .bold : .regular))
+                                .foregroundColor(i < note.step ? Ink.done : i == note.step ? Ink.title : Ink.dim)
+                            Spacer()
+                            if let t = note.stamps[i] { Text(Note.clock(t)).font(mono(11)).foregroundColor(Ink.dim) }
+                        }
                         if i == note.step {
-                            Text(s.text).font(mono(12)).foregroundColor(Ink.text)
+                            if !s.text.isEmpty { Text(s.text).font(mono(12)).foregroundColor(Ink.text) }
                             if !s.say.isEmpty { Text("“\(s.say)”").font(mono(11)).italic().foregroundColor(Ink.accent) }
                         }
                     }
                     .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
                 }.buttonStyle(.plain).help(i == note.step ? "Done, go to the next step" : "Go to this step")
             }
-            if note.step >= note.steps.count { key("start again", on: true, "Start with step 1") { note.step = 0 } }
+            if note.step >= note.steps.count { key("start again", on: true, "Reset the timer and start with step 1") { note.reset() } }
         }
     }
 }
@@ -100,6 +191,33 @@ final class Host: NSHostingView<NoteView> {
 
 final class Panel: NSPanel {
     override var canBecomeKey: Bool { false } // typing stays in the browser
+    var grab: (mouse: NSPoint, origin: NSPoint)?, dragging = false
+
+    // Buttons cover most of the note and swallow normal window dragging, so the drag is handled before they see it.
+    override func sendEvent(_ event: NSEvent) {
+        let mouse = NSEvent.mouseLocation
+        switch event.type {
+        case .leftMouseDown:
+            grab = (mouse, frame.origin); dragging = false
+        case .leftMouseDragged:
+            guard let grab else { break }
+            let dx = mouse.x - grab.mouse.x, dy = mouse.y - grab.mouse.y
+            if hypot(dx, dy) > 4 { dragging = true }
+            if dragging { setFrameOrigin(NSPoint(x: grab.origin.x + dx, y: grab.origin.y + dy)) }
+            return
+        case .leftMouseUp:
+            let wasDrag = dragging
+            grab = nil; dragging = false
+            // Release far outside the note, so the button under the mouse does not count it as a click.
+            if wasDrag, let away = NSEvent.mouseEvent(with: .leftMouseUp, location: NSPoint(x: -9999, y: -9999), modifierFlags: [], timestamp: event.timestamp,
+                                                      windowNumber: windowNumber, context: nil, eventNumber: event.eventNumber, clickCount: 1, pressure: 0) {
+                super.sendEvent(away)
+                return
+            }
+        default: break
+        }
+        super.sendEvent(event)
+    }
 }
 
 final class Controller: NSObject {
@@ -107,7 +225,7 @@ final class Controller: NSObject {
     let panel = Panel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
     lazy var host = Host(rootView: NoteView(note: note))
     var corner = NSPoint.zero // top right; the note grows down and left from it
-    var watch: Any?, placing = false
+    var watch: Any?, clock: Timer?, placing = false
 
     override init() {
         super.init()
@@ -116,7 +234,6 @@ final class Controller: NSObject {
         panel.contentView = host
         panel.level = .floating
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
-        panel.isMovableByWindowBackground = true
         panel.hidesOnDeactivate = false
         panel.hasShadow = true
         let screen = NSScreen.main!.visibleFrame
@@ -129,6 +246,8 @@ final class Controller: NSObject {
         NotificationCenter.default.addObserver(self, selector: #selector(moved), name: NSWindow.didMoveNotification, object: panel)
         DistributedNotificationCenter.default().addObserver(self, selector: #selector(toggle), name: .init("local.loop.toggle"), object: nil, suspensionBehavior: .deliverImmediately)
         DistributedNotificationCenter.default().addObserver(NSApp!, selector: #selector(NSApplication.terminate(_:)), name: .init("local.loop.quit"), object: nil, suspensionBehavior: .deliverImmediately)
+        clock = Timer(timeInterval: 0.5, repeats: true) { [weak self] _ in self?.note.tick() }
+        RunLoop.main.add(clock!, forMode: .common)
         place()
         panel.orderFrontRegardless()
     }
